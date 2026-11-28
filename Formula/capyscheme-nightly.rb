@@ -2,34 +2,35 @@
 class CapyschemeNightly < Formula
   desc "R6RS/R7RS Scheme compiler and runtime (nightly build)"
   homepage "https://github.com/playX18/capyscheme"
-  version "3.1.0-nightly.20261111"
+  version "4.0.0-nightly.20261128"
   license "LGPL-3.0-only"
 
   on_macos do
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-apple-darwin.tar.gz"
-      sha256 "b206ae1376099f96f3f28bffdd83a41ee34af742a896933f714fcace9ca2671c"
+      sha256 "4de52351ccfb1ab0e999abcde90187bbc5f9033073b9f0382a6e1f40e7b62166"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "d932918d776bab1968a1e841b2e373e2aef65b13c7ef668ca5b7ee5942df0d70"
+      sha256 "7583f9d5c8e9b4597775ae07aa3f8578a412434dcde4978c2ccec1ee21e2233e"
     end
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "ea9d7761ea3cfa147b9b5d47bfd1ce7400a2c23e513a0a53753442c9a8a3eac7"
+      sha256 "baa006dc3daeef3bb65df05b70ffa5fbebe91a98f716765a399cd652134b4253"
     end
   end
 
   def install
+    # The archive is a prefix: bin/, lib/ and include/. The runtime finds its libraries from the
+    # place of its real executable (and the executables have an rpath to ../lib), so the tree
+    # stays in libexec and wrappers in bin start the real executables.
     libexec.install Dir["*"]
-    # The runtime finds its libraries relative to the real binary, so install
-    # wrappers instead of symlinks.
-    %w[capy capyc].each do |tool|
-      real = Dir[libexec/"*"/tool].first
-      odie "#{tool} not found in archive" if real.nil?
+    %w[capy-rt capy capyc].each do |tool|
+      real = libexec/"bin"/tool
+      odie "#{tool} not found in archive" unless real.exist?
       (bin/"#{tool}-nightly").write <<~SH
         #!/bin/bash
         exec "#{real}" "$@"
