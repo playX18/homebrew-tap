@@ -2,34 +2,35 @@
 class Capyscheme < Formula
   desc "R6RS/R7RS Scheme compiler and runtime"
   homepage "https://github.com/playX18/capyscheme"
-  version "3.1.0"
+  version "4.0.0"
   license "LGPL-3.0-only"
 
   on_macos do
     on_arm do
-      url "https://github.com/playX18/capyscheme/releases/download/v3.1.0/capyscheme-3.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "ca69298b9d862184e0536d203f5baf45e803831b69899c483af596aa5d2069d3"
+      url "https://github.com/playX18/capyscheme/releases/download/v4.0.0/capyscheme-4.0.0-aarch64-apple-darwin.tar.gz"
+      sha256 "f5865c9bf964d5fb20734e4754671549ed8d016b4553e6f5b610a8705dd4b91d"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/playX18/capyscheme/releases/download/v3.1.0/capyscheme-3.1.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "6162187e4259e5c18a897bc7f825004e375e4d8a9b31e3d2c79d3918aa664f75"
+      url "https://github.com/playX18/capyscheme/releases/download/v4.0.0/capyscheme-4.0.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "b16802da59bd57eba4e5dbb4ec36803e5ae847696f2e4991a498c6848217cbc6"
     end
     on_arm do
-      url "https://github.com/playX18/capyscheme/releases/download/v3.1.0/capyscheme-3.1.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "135e8cde3d796dfc5fe1ecfa993e85443b63cae5442dd07ac27926c88370ffc0"
+      url "https://github.com/playX18/capyscheme/releases/download/v4.0.0/capyscheme-4.0.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "865b416bac18fb25569ba0b06346edcc77a89170b27a41e616460bd7db939de2"
     end
   end
 
   def install
+    # The archive is a prefix: bin/, lib/ and include/. The runtime finds its libraries from the
+    # place of its real executable (and the executables have an rpath to ../lib), so the tree
+    # stays in libexec and wrappers in bin start the real executables.
     libexec.install Dir["*"]
-    # The runtime finds its libraries relative to the real binary, so install
-    # wrappers instead of symlinks.
-    %w[capy capyc].each do |tool|
-      real = Dir[libexec/"*"/tool].first
-      odie "#{tool} not found in archive" if real.nil?
+    %w[capy-rt capy capyc].each do |tool|
+      real = libexec/"bin"/tool
+      odie "#{tool} not found in archive" unless real.exist?
       (bin/"#{tool}").write <<~SH
         #!/bin/bash
         exec "#{real}" "$@"
@@ -41,17 +42,14 @@ class Capyscheme < Formula
   test do
     capy = bin/"capy"
 
-    # Arithmetic, including bignums.
     assert_match "246913578024691357802469135780",
                  shell_output("#{capy} -c '(display (* 123456789012345678901234567890 2))'")
 
-    # Bundled R6RS / SRFI libraries are found through the wrapper.
     assert_match "(2 4 6)",
                  shell_output("#{capy} -c '(import (rnrs) (srfi :1)) (write (map (lambda (x) (* 2 x)) (iota 3 1)))'")
     assert_match "55",
                  shell_output("#{capy} -c '(import (rnrs) (srfi :1)) (display (fold + 0 (iota 11)))'")
 
-    # Running a script file that uses records and string ports.
     (testpath/"hello.scm").write <<~SCHEME
       (import (rnrs))
       (define-record-type point (fields x y))
@@ -66,7 +64,6 @@ class Capyscheme < Formula
     assert_match(/^7$/, output)
     assert_match(/^capy$/, output)
 
-    # An uncaught error exits non-zero.
     shell_output("#{capy} -c '(error (quote test) \"boom\")' 2>&1", 1)
 
     # The compiler driver is installed and executable.
