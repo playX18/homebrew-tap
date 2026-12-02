@@ -8,18 +8,18 @@ class CapyschemeNightly < Formula
   on_macos do
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-apple-darwin.tar.gz"
-      sha256 "57da35b23968423fc5bae73d22fa7039e281a9288fa5a11ec4ae38b8c549b73c"
+      sha256 "df1339a711a5519f659ff420d332ac1ccf7a2e2c732f2a54b83c107120a82c89"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "e3a93afbe14da401677ec1d968013beb3c7bbb403ae5e957bdab2a46be959235"
+      sha256 "576674332441693e168dba40be21a364e227380acbbc526cfeed3634563451ee"
     end
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "601946f27a7541dc8594c3ce6cb79faa6a797a2ac42ed2ba661474e123ffd35d"
+      sha256 "d3d6e1895bc642b5210e98cd51232936664f80d94258a01f9c2f10c046ce9c13"
     end
   end
 
