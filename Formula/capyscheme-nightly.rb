@@ -2,24 +2,24 @@
 class CapyschemeNightly < Formula
   desc "R6RS/R7RS Scheme compiler and runtime (nightly build)"
   homepage "https://github.com/playX18/capyscheme"
-  version "4.0.0-nightly.20261202"
+  version "4.0.0-nightly.20261205"
   license "LGPL-3.0-only"
 
   on_macos do
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-apple-darwin.tar.gz"
-      sha256 "df1339a711a5519f659ff420d332ac1ccf7a2e2c732f2a54b83c107120a82c89"
+      sha256 "d768525940d303a3bfb880a0befdacd11812e700dae8d3364311823585deeb2d"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "576674332441693e168dba40be21a364e227380acbbc526cfeed3634563451ee"
+      sha256 "3915bdc2b580ca2aa6a90e906052703846a7fb7e61ee635060e0a872f26700c9"
     end
     on_arm do
       url "https://github.com/playX18/capyscheme/releases/download/nightly/capyscheme-nightly-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "d3d6e1895bc642b5210e98cd51232936664f80d94258a01f9c2f10c046ce9c13"
+      sha256 "0c4e1358c52f2e123775bf364c23956ec0c47f1290bae510f3003f800dd471d3"
     end
   end
 
